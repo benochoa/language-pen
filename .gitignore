@@ -1,3 +1,7 @@
 build/
 out/
 .venv/
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
+.vscode/
