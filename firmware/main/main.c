@@ -1,6 +1,21 @@
 #include <stdio.h>
 #include "camera.h"
 #include "esp_camera.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static void dump_frame(const camera_fb_t *fb)
+{
+    printf("FRAME_START %zu %zu\n", fb->width, fb->height);
+    for (size_t y=0; y<fb->height; y++) {  // pick row
+        for (size_t x = 0; x < fb->width; x++) { // go across the row
+            printf("%02x", fb->buf[y * fb->width + x]);  // picks a pixel from the frame buffer. printed as a number in hex 2 characters wide.
+        }
+        printf("\n");
+        vTaskDelay(1);
+    }
+    printf("FRAME_END\n");
+}
 
 void app_main(void)
 {
@@ -17,5 +32,6 @@ void app_main(void)
     }
 
     printf("Got a frame: %zu x %zu, %zu bytes\n", fb->width, fb->height, fb->len);
+    dump_frame(fb);
     esp_camera_fb_return(fb);
 }
