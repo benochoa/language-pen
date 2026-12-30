@@ -3,6 +3,7 @@
 #include "esp_camera.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "epaper.h"
 
 static void dump_frame(const camera_fb_t *fb)
 {
@@ -19,6 +20,12 @@ static void dump_frame(const camera_fb_t *fb)
 
 void app_main(void)
 {
+    ESP_ERROR_CHECK(epaper_init());
+    ESP_ERROR_CHECK(epaper_fill(0x00));      // black
+    vTaskDelay(pdMS_TO_TICKS(3000));
+    ESP_ERROR_CHECK(epaper_fill(0xFF));      // white
+    return;
+
     esp_err_t err = camera_init();
     if (err != ESP_OK) {
         printf("Camera initialization failed: %s (0x%x)\n", esp_err_to_name(err), err);

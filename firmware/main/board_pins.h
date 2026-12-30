@@ -37,6 +37,7 @@
 #define EPD_CS     47
 #define EPD_DC     2
 #define EPD_RST    41
+#define EPD_BUSY   42
 #define EPD_CLK    14
 #define EPD_DIN    21
 
