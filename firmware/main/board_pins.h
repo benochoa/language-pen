@@ -33,4 +33,11 @@
 #define SD_CLK      39
 #define SD_DATA     40
 
+// E-paper display pins (if applicable)
+#define EPD_CS     47
+#define EPD_DC     2
+#define EPD_RST    41
+#define EPD_CLK    14
+#define EPD_DIN    21
+
 #endif
