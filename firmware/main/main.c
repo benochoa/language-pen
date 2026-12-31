@@ -21,24 +21,32 @@ static void dump_frame(const camera_fb_t *fb)
 void app_main(void)
 {
     ESP_ERROR_CHECK(epaper_init());
-    ESP_ERROR_CHECK(epaper_fill(0x00));      // black
-    vTaskDelay(pdMS_TO_TICKS(3000));
-    ESP_ERROR_CHECK(epaper_fill(0xFF));      // white
-    return;
+    epaper_clear();
 
+    // top and bottom edges
+    for (int x = 0; x < EPD_WIDTH; x++) {
+        epaper_set_pixel(x, 0, true);
+        epaper_set_pixel(x, EPD_HEIGHT - 1, true);
+    }
+
+    // left and right edges
+    for (int y = 0; y < EPD_HEIGHT; y++) {
+        epaper_set_pixel(0, y, true);
+        epaper_set_pixel(EPD_WIDTH - 1, y, true);
+    }
     esp_err_t err = camera_init();
     if (err != ESP_OK) {
         printf("Camera initialization failed: %s (0x%x)\n", esp_err_to_name(err), err);
         return;
     }
 
-    camera_fb_t *fb = esp_camera_fb_get();  // *fb is a pointer that holds the address of the captured frame buffer
-    if (fb == NULL){
-        printf("Failed to get camera frame buffer\n");
-        return;
+    // 20 x 20 black square near (0, 0)
+    for (int y = 10; y < 30; y++) {
+        for (int x = 10; x < 30; x++) {
+            epaper_set_pixel(x, y, true);
+        }
     }
 
-    printf("Got a frame: %zu x %zu, %zu bytes\n", fb->width, fb->height, fb->len);
-    dump_frame(fb);
-    esp_camera_fb_return(fb);
+    ESP_ERROR_CHECK(epaper_show());
+    return;
 }

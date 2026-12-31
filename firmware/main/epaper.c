@@ -6,6 +6,10 @@
 #include "esp_rom_sys.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include <string.h>
+
+#define ROW_BYTES 16
+static uint8_t frame[EPD_HEIGHT * ROW_BYTES];  // 4000 bytes
 
 // "connection" to the screen
 static const char *TAG = "epaper";
@@ -133,4 +137,44 @@ esp_err_t epaper_fill(uint8_t value)
     send_cmd(0x20);  // go
     return wait_busy(5000);
 
+}
+
+
+void epaper_clear(void)
+{
+    memset(frame, 0xFF, sizeof(frame));    // every pixel white
+}
+
+void epaper_set_pixel(int x, int y, bool black)
+{
+    if (x < 0 || x >= EPD_WIDTH || y < 0 || y >= EPD_HEIGHT) {
+        return;                            // off the screen, ignore it
+    }
+    int index = y * ROW_BYTES + x / 8;     // which byte
+    uint8_t mask = 0x80 >> (x % 8);        // which bit in that byte
+
+    if (black) {
+        frame[index] &= ~mask;             // set the bit to 0
+    } else {
+        frame[index] |= mask;              // set the bit to 1
+    }
+}
+
+esp_err_t epaper_show(void)
+{
+    // Go to the top-left corner
+    send_cmd(0x4E);
+    send_data((const uint8_t[]){0x00}, 1);
+    send_cmd(0x4F);
+    send_data((const uint8_t[]){0x00, 0x00}, 2);
+
+    // Send the picture
+    send_cmd(0x24);
+    send_data(frame, sizeof(frame));       // the whole buffer at once
+
+    // Refresh
+    send_cmd(0x22);  // choose how to refresh
+    send_data((const uint8_t[]){0xF7}, 1);  // 0xF7 = full refresh
+    send_cmd(0x20);  // go
+    return wait_busy(5000);
 }
